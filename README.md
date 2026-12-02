@@ -60,3 +60,11 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design details and [ROADMAP.md](ROADM
 ## Private AWS pilot
 
 The optional EC2 pilot accepts synthetic jobs and fixed review outcomes only. Open it from Android using Tailscale and Chrome. GitHub Actions and AWS Systems Manager handle releases. The account setup, cost estimate, and start, stop, and cleanup steps are in the [EC2 pilot runbook](deploy/ec2/README.md).
+
+## Try the synthetic pilot in GitHub Codespaces
+
+1. Open the launch link in Chrome on Android and sign in to GitHub. Choose **Create codespace** and select the **2-core** machine if prompted. [Launch AutoDialer in Codespaces](https://codespaces.new/dexterose1197/Autodialer?quickstart=1)
+2. Wait for setup to install the pinned Python dependencies and download the speech model. AutoDialer starts automatically. If Chrome blocks the new tab, open **Ports**, then tap **Open in Browser** next to **AutoDialer** on port **8765**. Keep the port visibility **Private** and stay signed in to GitHub.
+3. Tap **Run demo**, review the unclear synthetic response, and export your results. To save compute time, open the Codespaces page and choose **Stop codespace** when finished. Use the same Codespace next time. [Your Codespaces](https://github.com/codespaces)
+
+A GitHub Free personal account has 120 core-hours and 15 GB-month of included storage per billing cycle. A 2-core Codespace uses two core-hours per hour of runtime. GitHub blocks additional use when the allowance runs out if there is no payment method. SQLite stays in the workspace across stops and restarts of the same Codespace. Export anything you want to keep before deleting it or letting it expire. [GitHub Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)

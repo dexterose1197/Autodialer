@@ -46,7 +46,7 @@ def private_address():
 def main():
     parser = argparse.ArgumentParser(description="Start the local AutoDialer application.")
     parser.add_argument("--data-dir", type=Path)
-    parser.add_argument("--pilot-host", help="Enable synthetic pilot mode for this Tailscale DNS name.")
+    parser.add_argument("--pilot-host", help="Enable synthetic pilot mode for this private proxy hostname.")
     parser.add_argument("--model-dir", type=Path, help="Use Faster Whisper with a local model directory.")
     parser.add_argument("--fixture-transcripts", action="store_true", help="Use the bundled demo transcripts.")
     parser.add_argument("--lan", action="store_true", help="Allow pairing over a trusted private network.")

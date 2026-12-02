@@ -36,6 +36,12 @@ TAILNET_HOSTNAME = re.compile(
 )
 
 
+CODESPACES_HOSTNAME = re.compile(
+    r"[a-z0-9][a-z0-9-]*-[0-9]{1,5}\.app\.github\.dev",
+    re.ASCII,
+)
+
+
 class PilotReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
     label: PilotResult
@@ -60,8 +66,11 @@ class Review(BaseModel):
 
 def create_app(db_path: Path, *, model_dir=None, access_code=None, android_url=None, pilot_host=None):
     pilot = pilot_host is not None
-    if pilot and (not TAILNET_HOSTNAME.fullmatch(pilot_host) or access_code or android_url):
-        raise ValueError("Pilot mode requires a Tailscale DNS name and loopback serving.")
+    if pilot and (
+        access_code or android_url or
+        not any(pattern.fullmatch(pilot_host) for pattern in (TAILNET_HOSTNAME, CODESPACES_HOSTNAME))
+    ):
+        raise ValueError("Pilot mode requires a Tailscale or Codespaces hostname and loopback serving.")
     store = Store(db_path)
     transcriber = OfflineWhisper(model_dir) if model_dir else FixtureTranscriber()
 

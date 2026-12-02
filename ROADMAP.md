@@ -26,3 +26,8 @@
 - Implemented a separate pilot database, fixed review outcomes, the Android browser flow, and an offline Linux release bundle. The pilot API rejects imports, workflow edits, free-text reviews, and attempts to start with a local database.
 - All 34 tests passed with the offline model and Chromium. Locally verified the package hashes, fresh offline install, real Faster Whisper transcription, automatic recovery from an unhealthy deployment, and manual rollback. Static checks passed for CloudFormation and GitHub Actions.
 - The headless Ubuntu template defaults to `t3.small`. The local speech test peaked at 239 MiB for the transcription process. AWS Core authenticated successfully, and EC2 and CloudFormation returned `OptInRequired`, blocking provisioning. GitHub repository access and Tailscale enrollment are pending. The live stack, Actions deployment and rollback, and a physical Android check are still unverified.
+
+## Card-free synthetic testing
+
+- The GitHub Codespaces configuration starts the synthetic pilot with pinned dependencies and the offline model. Android Chrome uses the private forwarded port. The same Codespace retains its SQLite data when restarted.
+- A clean local startup verified dependency installation, model checksum verification, real transcription, repeat startup, and SQLite persistence after restart. All 35 tests passed. The hosted Codespace still needs an Android acceptance check.

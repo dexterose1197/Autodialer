@@ -242,3 +242,15 @@ def test_pilot_and_local_databases_cannot_be_interchanged(tmp_path):
     with pytest.raises(RuntimeError, match="belongs to a different AutoDialer mode"):
         with client_for(pilot):
             pass
+
+
+def test_codespaces_pilot_only_accepts_its_configured_forwarded_host(tmp_path):
+    host = "sample-codespace-8765.app.github.dev"
+    with client_for(tmp_path / "codespaces.sqlite3", pilot_host=host) as client:
+        assert client.get("/api/status", headers={"Host": host}).json()["pilot"] is True
+        assert client.get(
+            "/api/status", headers={"Host": "other-codespace-8765.app.github.dev"}
+        ).status_code == 400
+        response = client.post("/api/jobs/import?filename=test.txt", content=b"ignored",
+                               headers={"Host": host})
+        assert response.status_code == 403

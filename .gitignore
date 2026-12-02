@@ -8,3 +8,4 @@ artifacts/
 models/
 *.sqlite3*
 *.py[cod]
+.codespaces-pilot/

@@ -26,3 +26,7 @@ Production activation requires authorization, a supported integration and destin
 The optional pilot runs one loopback-bound instance behind Tailscale Serve and uses a tagged, owner-only access grant. The pilot registers a restricted review schema, blocks imports and workflow changes, and rejects local-mode SQLite files. A separate database marker also prevents the unrestricted local app from using a pilot database. It uses the same single queue worker and simulator.
 
 CloudFormation defines the instance, encrypted disk, private release bucket, and scoped GitHub OIDC and SSM roles. GitHub Actions builds a hash-checked Linux bundle with a wheelhouse and the local speech model. SSM installs the bundle, checks speech recognition and service health, and keeps the previous release for rollback. The instance stops after seven days. Runtime paths and onboarding are documented in the [EC2 pilot runbook](deploy/ec2/README.md).
+
+## GitHub Codespaces pilot
+
+The development container starts the same synthetic FastAPI pilot on loopback after each Codespaces start. The app trusts the exact forwarded hostname for that Codespace and GitHub controls access to the private port. Setup validates the pinned speech model and keeps the release dependencies, logs, and separate SQLite database in an ignored workspace directory. Transcription runs with offline mode enabled. Stopping and restarting the same Codespace preserves its workspace. Deleting it removes its workspace.
