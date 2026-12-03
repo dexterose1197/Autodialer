@@ -6,6 +6,7 @@ const value = (id, text) => { byId(id).textContent = text; };
 const pageSize = 30;
 const states = { queued: "Queued", running: "Processing", done: "Completed", review: "Needs review", failed: "Failed" };
 const auditLabels = {
+  "sandbox.manual_result": "Manual sandbox result",
   "workflow.saved": "Workflow saved", "job.created": "Job created", "job.resumed": "Job resumed",
   "job.paused": "Job paused", "item.claimed": "Record claimed", "item.done": "Record completed",
   "item.review": "Review requested", "item.reviewed": "Review saved", "item.failed": "Record failed",
@@ -269,6 +270,10 @@ async function refreshAudit(older = false) {
   const rows = state.audit.map((event) => {
     const line = element("article", undefined, "record");
     const identifiers = [event.at, event.job_id && `Job ${event.job_id}`, event.item_id && `Record ${event.item_id}`];
+    if (event.event === "sandbox.manual_result") {
+      identifiers.push(event.details.outcome);
+      if (event.details.elapsed_seconds !== undefined) identifiers.push(`${event.details.elapsed_seconds} s`);
+    }
     if (event.details.revision) identifiers.push(`Revision ${event.details.revision}`);
     if (event.details.attempts) identifiers.push(`Attempt ${event.details.attempts}`);
     line.append(element("strong", auditLabels[event.event] || event.event), element("p", identifiers.filter(Boolean).join(" · ")));
@@ -352,6 +357,23 @@ for (const nav of selectAll("[data-view]")) {
 
 byId("demo").addEventListener("click", () => run(startDemo, byId("demo")));
 byId("empty-demo").addEventListener("click", () => run(startDemo, byId("empty-demo")));
+byId("manual-sandbox-open").addEventListener("click", () => {
+  byId("manual-sandbox-form").reset();
+  message("", false, "manual-sandbox-error");
+  byId("manual-sandbox-dialog").showModal();
+});
+byId("manual-sandbox-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const fields = new FormData(event.currentTarget);
+  const elapsed = fields.get("elapsed");
+  const data = { outcome: fields.get("outcome") };
+  if (elapsed !== "") data.elapsed_seconds = Number(elapsed);
+  run(async () => {
+    await json("manual-sandbox-results", post(data));
+    byId("manual-sandbox-dialog").close();
+    message("Manual result saved in the audit log.");
+  }, event.submitter, "manual-sandbox-error");
+});
 byId("import-open").addEventListener("click", () => {
   byId("import-form").reset();
   message("", false, "import-error");

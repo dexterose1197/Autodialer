@@ -238,6 +238,13 @@ class Store:
             )
             self._audit(conn, "item.reviewed", job_id, item_id)
 
+    def log_manual_sandbox_result(self, outcome, elapsed_seconds=None):
+        details = {"outcome": outcome}
+        if elapsed_seconds is not None:
+            details["elapsed_seconds"] = elapsed_seconds
+        with self.connection(write=True) as conn:
+            self._audit(conn, "sandbox.manual_result", **details)
+
     def audit(self, before=None, limit=100):
         with self.connection() as conn:
             query = "SELECT * FROM audit"

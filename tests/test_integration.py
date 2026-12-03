@@ -254,3 +254,28 @@ def test_codespaces_pilot_only_accepts_its_configured_forwarded_host(tmp_path):
         response = client.post("/api/jobs/import?filename=test.txt", content=b"ignored",
                                headers={"Host": host})
         assert response.status_code == 403
+
+
+@pytest.mark.parametrize("pilot_host", [None, "pilot.example.ts.net"])
+def test_manual_sandbox_result_persists_only_the_outcome_and_elapsed_time(tmp_path, pilot_host):
+    database = tmp_path / "sandbox.sqlite3"
+    endpoint = "/api/manual-sandbox-results"
+    result = {"outcome": "Expected prompt heard", "elapsed_seconds": 47}
+    with client_for(database, pilot_host=pilot_host) as client:
+        for invalid in [
+            {**result, "destination": "not-for-the-audit-log"},
+            {**result, "elapsed_seconds": True},
+            {**result, "outcome": "acct-details"},
+        ]:
+            response = client.post(endpoint, json=invalid)
+            assert response.status_code == 422
+            assert "not-for-the-audit-log" not in response.text
+            assert "acct-details" not in response.text
+        assert client.post(endpoint, json=result).status_code == 201
+        assert client.get("/api/jobs").json() == []
+
+    with client_for(database, pilot_host=pilot_host) as client:
+        event = client.get("/api/audit").json()[0]
+        assert event["event"] == "sandbox.manual_result"
+        assert event["details"] == result
+        assert event["job_id"] is None

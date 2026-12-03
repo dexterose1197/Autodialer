@@ -40,3 +40,5 @@ Keep Codespaces on synthetic data. Plan the first real call on a trusted local h
 - Define the expected menu sequence and the response the test should verify. Agree on who can access the recording and transcript and how long they will be kept.
 - Demonstrate that the adapter rejects other destinations, enforces the limits, and prevents new calls after pause. If a process stops with a call in flight, reconcile with the provider before releasing the record. Keep uncertain calls for manual review.
 - Complete the Android synthetic acceptance check before deciding whether to run the live smoke test. Confirm recording playback, a saved review, CSV export, and persistence after a Codespace stop and resume.
+
+- Manual sandbox calls can open Google Voice in a separate browser tab. The audit log stores the operator's selected outcome and optional elapsed time. Google Voice web calling on physical Android still needs a check.

@@ -30,3 +30,7 @@ CloudFormation defines the instance, encrypted disk, private release bucket, and
 ## GitHub Codespaces pilot
 
 The development container starts the same synthetic FastAPI pilot on loopback after each Codespaces start. The app trusts the exact forwarded hostname for that Codespace and GitHub controls access to the private port. Setup validates the pinned speech model and keeps the release dependencies, logs, and separate SQLite database in an ignored workspace directory. Transcription runs with offline mode enabled. Stopping and restarting the same Codespace preserves its workspace. Deleting it removes its workspace.
+
+## Manual sandbox calls
+
+AutoDialer opens Google Voice as a separate browser origin for human-operated calls. The audit API accepts a fixed observed result and an optional elapsed time and stores them in the existing audit log. The manual workflow is independent of the simulator's queue, recordings, and provider interface. Google holds the browser session and call controls.

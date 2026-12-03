@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Literal, get_args
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -45,6 +46,12 @@ CODESPACES_HOSTNAME = re.compile(
 class PilotReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
     label: PilotResult
+
+
+class ManualSandboxResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    outcome: Literal["Expected prompt heard", "Expected prompt not heard"]
+    elapsed_seconds: int | None = Field(default=None, ge=0, strict=True)
 
 
 class Review(BaseModel):
@@ -120,10 +127,14 @@ def create_app(db_path: Path, *, model_dir=None, access_code=None, android_url=N
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    if pilot:
-        @app.exception_handler(RequestValidationError)
-        async def invalid_pilot_request(request, error):
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request, error):
+        if request.url.path.rstrip("/") == "/api/manual-sandbox-results":
+            return JSONResponse({"detail": "Choose an outcome and enter elapsed time in whole seconds."},
+                                status_code=422)
+        if pilot:
             return JSONResponse({"detail": "Invalid request for the synthetic pilot."}, status_code=422)
+        return await request_validation_exception_handler(request, error)
 
     @app.exception_handler(KeyError)
     async def missing(request, error):
@@ -224,6 +235,11 @@ def create_app(db_path: Path, *, model_dir=None, access_code=None, android_url=N
         if fixture not in CATALOG:
             raise HTTPException(404, "Recording not found.")
         return FileResponse(FIXTURES / f"{fixture}.wav", media_type="audio/wav")
+
+    @app.post("/api/manual-sandbox-results", status_code=201)
+    def log_manual_sandbox_result(data: ManualSandboxResult):
+        store.log_manual_sandbox_result(**data.model_dump(exclude_none=True))
+        return {"ok": True}
 
     @app.get("/api/audit")
     def audit(before: int | None = Query(None, ge=1), limit: int = Query(100, ge=1, le=200)):

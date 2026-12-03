@@ -44,6 +44,7 @@
           <div><h1>Verification jobs</h1><p id="jobs-description">Run IVR simulations and review the results. Live calling is disabled.</p></div>
           <div class="actions">
             <button type="button" id="demo" class="button">Run demo</button>
+            <button type="button" id="manual-sandbox-open" class="button">Manual sandbox test</button>
             <button type="button" id="import-open" class="button primary">Import destinations</button>
           </div>
         </header>
@@ -114,6 +115,22 @@
       </section>
     </main>
   </div>
+
+  <dialog id="manual-sandbox-dialog" aria-labelledby="manual-sandbox-title">
+    <form id="manual-sandbox-form" class="stack">
+      <h2 id="manual-sandbox-title">Manual sandbox test</h2>
+      <p>Sign in and place the test call in Google Voice. Return here to save what you heard.</p>
+      <div><a href="https://voice.google.com/" target="_blank" rel="noopener noreferrer">Open Google Voice in browser</a></div>
+      <label>Observed result <select name="outcome" required>
+        <option value="">Choose a result</option>
+        <option>Expected prompt heard</option>
+        <option>Expected prompt not heard</option>
+      </select></label>
+      <label>Elapsed time in seconds (optional) <input type="number" name="elapsed" min="0" step="1" inputmode="numeric"></label>
+      <p class="error" id="manual-sandbox-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="button" data-close>Cancel</button><button class="button primary">Save result</button></div>
+    </form>
+  </dialog>
 
   <dialog id="import-dialog">
     <form id="import-form" class="stack">

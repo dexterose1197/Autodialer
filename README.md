@@ -69,3 +69,9 @@ The optional EC2 pilot accepts synthetic jobs and fixed review outcomes only. Op
 4. Open the Codespaces page and choose **Stop codespace**. Resume that same Codespace and check that the reviewed job is still there. Stop it again when finished to save compute time. [Your Codespaces](https://github.com/codespaces)
 
 A GitHub Free personal account has 120 core-hours and 15 GB-month of included storage per billing cycle. A 2-core Codespace uses two core-hours per hour of runtime. GitHub blocks additional use when the allowance runs out if there is no payment method. SQLite stays in the workspace across stops and restarts of the same Codespace. Export anything you want to keep before deleting it or letting it expire. [GitHub Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)
+
+## Manual sandbox call in a web browser
+
+Open **Manual sandbox test** in AutoDialer and select **Open Google Voice in browser**. Sign in and place the call in Google Voice using the operator's approved sandbox flow. Return to AutoDialer, choose the observed result and optionally enter the elapsed time in seconds. Saved results appear in **Audit log**.
+
+Google Voice handles the sign-in, audio, keypad, and call. The AutoDialer server saves your selected result and optional elapsed time. Google's web-calling instructions are for computer browsers. In Android Chrome, try **Desktop site** if Google offers the mobile app instead of the dial pad. [Google Voice web calling guide](https://support.google.com/voice/answer/7649189)
