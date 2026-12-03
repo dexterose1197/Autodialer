@@ -91,7 +91,8 @@
 
       <section id="workflow-view" hidden>
         <header class="page-heading"><div><h1>Workflow</h1><p>Choose the IVR keys and phrases used by future imports.</p></div></header>
-        <form id="workflow-form" class="panel editor stack">
+        <p id="workflow-loading" role="status">Loading workflow…</p>
+        <form id="workflow-form" class="panel editor stack" hidden>
           <div class="form-grid">
             <label>Workflow name <input name="name" required maxlength="80"></label>
             <label>Keys to press <input name="digits" maxlength="20" pattern="[0-9*#]*" aria-describedby="digit-help"></label>

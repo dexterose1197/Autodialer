@@ -13,7 +13,7 @@ const auditLabels = {
 };
 const state = {
   code: sessionStorage.getItem("autodialer-code") || "",
-  view: "jobs", jobs: [], job: null, page: 0, revision: null, audit: [], review: null,
+  view: "jobs", jobs: [], job: null, page: 0, revision: null, workflowLoad: null, audit: [], review: null,
   listSignature: null, recordsSignature: null, refreshId: 0, audioUrl: null, androidUrl: null,
 };
 
@@ -246,6 +246,20 @@ function showWorkflow(workflow) {
   for (const rule of workflow.rules) addRule(rule);
   state.revision = workflow.revision;
   value("revision", `Revision ${state.revision}`);
+  byId("workflow-loading").hidden = true;
+  byId("workflow-form").hidden = false;
+}
+
+async function loadWorkflow() {
+  if (state.revision !== null) return;
+  if (!state.workflowLoad) {
+    value("workflow-loading", "Loading workflow…");
+    state.workflowLoad = json("workflow").then(showWorkflow).catch((error) => {
+      value("workflow-loading", "Select Workflow to try again.");
+      throw error;
+    }).finally(() => { state.workflowLoad = null; });
+  }
+  await state.workflowLoad;
 }
 
 async function refreshAudit(older = false) {
@@ -330,7 +344,7 @@ for (const nav of selectAll("[data-view]")) {
     }
     run(async () => {
       if (view === "jobs") await refreshJobs();
-      if (view === "workflow" && state.revision === null) showWorkflow(await json("workflow"));
+      if (view === "workflow") await loadWorkflow();
       if (view === "audit") await refreshAudit();
     });
   });

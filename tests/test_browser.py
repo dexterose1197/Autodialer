@@ -101,7 +101,24 @@ def test_android_viewport_pairs_and_completes_a_demo(browser_host, tmp_path):
         export_path = tmp_path / "export.csv"
         event.value.save_as(export_path)
         assert "Checked from the mobile workflow." in export_path.read_text(encoding="utf-8-sig")
+        reads = []
+
+        def hold_workflow(route):
+            if route.request.method == "GET":
+                reads.append(route)
+            else:
+                route.continue_()
+
+        page.route("**/api/workflow", hold_workflow)
+        with page.expect_request(lambda request: request.url.endswith("/api/workflow")):
+            page.get_by_role("button", name="Workflow", exact=True).click()
+        playwright.expect(page.get_by_text("Loading workflow…")).to_be_visible()
+        playwright.expect(page.get_by_label("Keys to press")).to_be_hidden()
+        page.get_by_role("button", name="Jobs", exact=True).click()
         page.get_by_role("button", name="Workflow", exact=True).click()
+        assert len(reads) == 1
+        reads[0].continue_()
+        playwright.expect(page.get_by_label("Keys to press")).to_have_value("12")
         page.get_by_label("Workflow name").fill("Updated Android workflow")
         page.get_by_label("Keys to press").fill("5")
         page.get_by_role("button", name="Save workflow").click()

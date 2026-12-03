@@ -12,7 +12,7 @@
 - Faster Whisper 1.2.1 relies on an audio API removed by PyAV 19. The ASR extra pins PyAV below 19 and the real-model integration test covers the decoding path.
 - A 10,000-record XLSX export and reimport completed in 1.27 seconds in the build workspace.
 - Wine 11 exercised the Windows x64 installer, offline transcription of the synthetic demo, and uninstall while preserving SQLite data. The Wine test used a flat OpenMP topology with affinity disabled because Wine lacks a NUMA function used by the packaged library.
-- Both GitHub Actions workflows passed static validation with actionlint. This workspace has no GitHub repository remote, so the hosted workflows have not run.
+- GitHub Actions runs the Python test matrix and the offline transcription and browser tests on pushes. A separate workflow builds and smoke-tests the Windows installer.
 
 ## Release and production gates
 
@@ -25,9 +25,9 @@
 
 - Implemented a separate pilot database, fixed review outcomes, the Android browser flow, and an offline Linux release bundle. The pilot API rejects imports, workflow edits, free-text reviews, and attempts to start with a local database.
 - All 34 tests passed with the offline model and Chromium. Locally verified the package hashes, fresh offline install, real Faster Whisper transcription, automatic recovery from an unhealthy deployment, and manual rollback. Static checks passed for CloudFormation and GitHub Actions.
-- The headless Ubuntu template defaults to `t3.small`. The local speech test peaked at 239 MiB for the transcription process. AWS Core authenticated successfully, and EC2 and CloudFormation returned `OptInRequired`, blocking provisioning. GitHub repository access and Tailscale enrollment are pending. The live stack, Actions deployment and rollback, and a physical Android check are still unverified.
+- The headless Ubuntu template defaults to `t3.small`. The local speech test peaked at 239 MiB for the transcription process. AWS Core authenticated successfully, and EC2 and CloudFormation returned `OptInRequired`, blocking provisioning. GitHub repository access is enabled. Tailscale enrollment is pending. The live stack, Actions deployment and rollback, and a physical Android check are still unverified.
 
 ## Card-free synthetic testing
 
 - The GitHub Codespaces configuration starts the synthetic pilot with pinned dependencies and the offline model. Android Chrome uses the private forwarded port. The same Codespace retains its SQLite data when restarted.
-- A clean local startup verified dependency installation, model checksum verification, real transcription, repeat startup, and SQLite persistence after restart. All 35 tests passed. The hosted Codespace still needs an Android acceptance check.
+- A clean local startup verified dependency installation, model checksum verification, real transcription, repeat startup, and SQLite persistence after restart. All 35 tests passed. The owner confirmed that the hosted demo runs on Android. The remaining Android checks cover recording playback, saving a review, CSV export, and retaining the review after restarting the same Codespace.
