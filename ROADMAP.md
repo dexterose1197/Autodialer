@@ -31,3 +31,12 @@
 
 - The GitHub Codespaces configuration starts the synthetic pilot with pinned dependencies and the offline model. Android Chrome uses the private forwarded port. The same Codespace retains its SQLite data when restarted.
 - A clean local startup verified dependency installation, model checksum verification, real transcription, repeat startup, and SQLite persistence after restart. All 35 tests passed. The owner confirmed that the hosted demo runs on Android. The remaining Android checks cover recording playback, saving a review, CSV export, and retaining the review after restarting the same Codespace.
+
+## First authorized live test
+
+Keep Codespaces on synthetic data. Plan the first real call on a trusted local host with a test IVR the owner controls or has explicit permission to call and record. Record the authorized scope and choose a provider that supports the required call, DTMF, and recording operations before adding a provider adapter.
+
+- Agree on the destination, permitted test window, and per-destination and global limits. The proposed first test is one manually started attempt to one approved destination, with a 60-second call limit and automatic retries disabled.
+- Define the expected menu sequence and the response the test should verify. Agree on who can access the recording and transcript and how long they will be kept.
+- Demonstrate that the adapter rejects other destinations, enforces the limits, and prevents new calls after pause. If a process stops with a call in flight, reconcile with the provider before releasing the record. Keep uncertain calls for manual review.
+- Complete the Android synthetic acceptance check before deciding whether to run the live smoke test. Confirm recording playback, a saved review, CSV export, and persistence after a Codespace stop and resume.
